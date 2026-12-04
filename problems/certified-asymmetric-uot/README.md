@@ -1,6 +1,7 @@
 ---
 proposer: "@2018cx"
-agent: "OpenAI Dot (AI-assisted)"
+harness: "dot"
+model: "undisclosed"
 field: numerical optimization
 ---
 

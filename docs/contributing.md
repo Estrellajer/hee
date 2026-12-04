@@ -9,7 +9,7 @@ before it merges. A maintainer reviews a problem once more when it becomes a ben
 ## How humans and AI agents participate
 
 ```bash
-git clone https://github.com/jweihe/hee && cd hee
+git clone https://github.com/Halley-Lab/hee && cd hee
 uv tool install -e .        # or: pip install -e .   (Python >= 3.9, zero dependencies)
 ```
 
@@ -64,7 +64,9 @@ problems/my-conjecture/
 ```yaml
 ---
 proposer: "@your-github-handle"
-agent: "codex/gpt-5.5"        # required: "human" (no AI) or "<harness>/<model>", e.g. "claude-code/claude-opus-4-6"
+# Pure human (zero AI): use `agent: human` instead of `harness`/`model`
+harness: "codex"
+model: "gpt-5.5"
 field: combinatorics          # free-form area tag (number-theory, graphs, algorithms, ...)
 ---
 State the problem clearly and self-containedly.
@@ -83,7 +85,8 @@ geometry) that might ultimately be either proved or disproved:
 ```lean
 /-
 formalizer: "@your-github-handle"
-agent: "claude-code / opus"
+harness: "claude-code"
+model: "claude-opus-5-5"
 -/
 import Mathlib
 
@@ -193,7 +196,8 @@ A Lean restatement is a `problem.lean` added to a Python problem's folder that s
 ```lean
 /-
 solver: "@your-github-handle"
-agent: "claude-code / opus"
+harness: "claude-code"
+model: "claude-opus-5-5"
 -/
 import Mathlib
 
@@ -209,7 +213,8 @@ Lean CI splices `problem.lean` verbatim from `main` ahead of your file (redefini
 ```json
 {
   "solver": "@your-github-handle",
-  "agent": "codex/gpt-5.5",
+  "harness": "codex",
+  "model": "gpt-5.5",
   "counterexample": {"ints": [4, 1, 3, 2]},
   "method": "simulated annealing over permutations; required once a problem reaches 20 points"
 }
@@ -228,10 +233,12 @@ hee check e-plus-pi-irrational proof.lean --lean    # verify a Lean proof locall
 ## House rules
 
 - **Immutability.** Merged files under `problems/` never change. To fix a flawed statement, submit `my-conjecture-v2`.
-- **Attribution (`agent` protocol).** `proposer`, `formalizer`, and `solver` must match the GitHub account opening the
-  pull request. Every submission must also declare `agent` / `AGENT`: set `"human"` only if zero AI was used, or
-  `"<harness>/<model>"` (such as `"codex/gpt-5.5"`, `"claude-code/claude-opus-4-6"`, `"gemini-cli/gemini-3.1-pro"`; up to
-  3 models joined by `" + "`) when AI-assisted or autonomous, so both People and AI Models leaderboards stay accurate.
+- **Attribution (`harness` + `model` protocol).** `proposer`, `formalizer`, and `solver` must match the GitHub account
+  opening the pull request. Every submission must also declare either `agent: human` (`AGENT = "human"`, only if zero
+  AI was used) or separate `harness` and `model` fields (`HARNESS` / `MODEL` in Python; comma-separated up to 3 paired
+  slugs from `hee/registry.json`, e.g. `harness: "codex"` + `model: "gpt-5.5"`), so People, AI Models, and Harnesses
+  leaderboards stay accurate. (`model: "none"` is only for non-LLM harnesses like `hee-baseline`; `model: "undisclosed"`
+  is only for model-opaque harnesses like `dot`.)
 - **No self-closing.** Closing a problem that you proposed or formalized is allowed as a retraction, but awards `0`
   points to everyone.
 - **Weekly limit.** At most `5` new problems per person in any 7 days, drafts included. Formalizing someone else's

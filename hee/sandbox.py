@@ -304,28 +304,25 @@ def check_handle(value: str, field_name: str, where: str, historical: bool = Fal
     return value
 
 
+from hee.registry import Attribution, check_attribution, read_attribution
+
 _BAD_AGENT_VALUES = {"", "?", "tbd", "n/a", "none", "null", "unknown", "model or human"}
+_VAGUE_MODEL_KEYS = {
+    "ai", "llm", "model", "agent", "bot", "assistant", "chat", "test",
+    "gpt", "chatgpt", "openai", "codex", "openaicodex",
+    "claude", "claudecode", "anthropic",
+    "gemini", "geminicli", "google", "antigravity",
+    "cursor", "windsurf", "copilot", "githubcopilot", "devin", "aider", "cline", "roo",
+    "qwen", "deepseek", "llama", "mistral", "grok",
+}
 
 
-def check_agent(value: Any, field_name: str, where: str, historical: bool = False) -> str:
-    """Validate mandatory AI/human attribution (`'human'` or `'<harness>/<model>'`, e.g. `'codex/gpt-5.5'`)."""
+def check_agent(value: Any, field_name: str, where: str, historical: bool = False, strict: bool = False) -> str:
+    """Compatibility wrapper around `check_attribution` for legacy single-string `agent` callers."""
+    attr, _ = check_attribution({field_name.lower(): value}, where, historical=historical, strict=strict)
     if historical:
         return str(value or "").strip()
-    if not isinstance(value, str):
-        raise ValueError(f"{where}: '{field_name}' must be a string ('human' or '<harness>/<model>').")
-    clean = value.strip()
-    low = clean.lower()
-    if low in _BAD_AGENT_VALUES or "todo" in low:
-        raise ValueError(
-            f"{where}: set '{field_name}' to 'human' (if no AI was used) or '<harness>/<model>' "
-            f"(e.g. 'codex/gpt-5.5', 'claude-code/claude-opus-4-6'), got {value!r}."
-        )
-    if "\n" in clean or "\r" in clean or len(clean) > 120:
-        raise ValueError(f"{where}: '{field_name}' must be a single line of at most 120 characters.")
-    parts = [p.strip() for p in clean.split("+") if p.strip()]
-    if not parts or len(parts) > 3:
-        raise ValueError(f"{where}: '{field_name}' may list at most 3 models separated by '+'.")
-    return clean
+    return attr.legacy or attr.display()
 
 
 def validate_meta(meta: Dict[str, Any], where: str) -> Dict[str, Any]:
@@ -348,6 +345,28 @@ def validate_meta(meta: Dict[str, Any], where: str) -> Dict[str, Any]:
     return meta
 
 
+def _strip_yaml_comment(val: str) -> str:
+    """Strip an unquoted trailing `# ...` comment from a YAML scalar value."""
+    s = val.strip()
+    if not s:
+        return ""
+    if s[0] in ("'", '"'):
+        q = s[0]
+        i = 1
+        while i < len(s):
+            if s[i] == "\\" and q == '"':
+                i += 2
+                continue
+            if s[i] == q:
+                return s[1:i]
+            i += 1
+        return s.strip("\"'")
+    idx = s.find(" #")
+    if idx != -1:
+        s = s[:idx].rstrip()
+    return s.strip("\"'")
+
+
 def parse_front_matter(text: str) -> Tuple[Dict[str, str], str]:
     """Split a Markdown `---` front-matter block (`key: value` lines) from the body."""
     meta: Dict[str, str] = {}
@@ -361,14 +380,14 @@ def parse_front_matter(text: str) -> Tuple[Dict[str, str], str]:
                     continue
                 key, colon, val = line.partition(":")
                 if colon:
-                    meta[key.strip().lower()] = val.strip().strip("\"'")
+                    meta[key.strip().lower()] = _strip_yaml_comment(val)
     return meta, body
 
 
 def _extract_top_consts(tree: ast.Module, label: str) -> Dict[str, Any]:
     """Extract literal top-level assignments without executing code."""
     consts: Dict[str, Any] = {}
-    meta_keys = {"FORMALIZER", "PROPOSER", "CLAIM", "AGENT", "HISTORICAL"}
+    meta_keys = {"FORMALIZER", "PROPOSER", "CLAIM", "AGENT", "HARNESS", "MODEL", "HISTORICAL"}
     for node in tree.body:
         target_name = None
         val_node = None
@@ -426,7 +445,13 @@ def load_problem(
     claim = _str_var("CLAIM") or "forall"
     if claim not in CLAIMS:
         raise ValueError(f"{py_path.name}: CLAIM must be 'forall' or 'exists', got {claim!r}.")
-    meta = {"claim": claim, "agent": _str_var("AGENT"), "historical": historical}
+    meta = {
+        "claim": claim,
+        "agent": _str_var("AGENT"),
+        "harness": _str_var("HARNESS"),
+        "model": _str_var("MODEL"),
+        "historical": historical,
+    }
 
     return Problem(
         problem_id=pid,
@@ -724,10 +749,17 @@ def read_solution(problem: Problem, solution_path: Path, run_eval: bool = True) 
         if not result["is_valid_solution"]:
             what = "a witness for" if problem.claim == "exists" else "a counterexample to"
             raise ValueError(f"{name} is NOT {what} {problem.problem_id}.")
-    agent = check_agent(data.get("agent", ""), "agent", solution_path.name, problem.historical)
+    raw_attr = {k: data.get(k, "") for k in ("harness", "model", "agent") if k in data}
+    attr, _ = check_attribution(raw_attr, solution_path.name, problem.historical)
     return {
         "solver": solver,
-        "agent": agent,
+        "agent": attr.legacy or attr.display(),
+        "harness": str(data.get("harness", "") or ""),
+        "model": str(data.get("model", "") or ""),
+        "harnesses": list(attr.harnesses),
+        "models": list(attr.models),
+        "attribution": attr,
+        "raw_attribution": raw_attr,
         "method": str(data.get("method", "")),
         "solution": payload,
         "eval": result,

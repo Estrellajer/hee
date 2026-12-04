@@ -2,7 +2,8 @@ import math
 import random
 
 FORMALIZER = "@jweihe"
-AGENT = "Gemini"
+HARNESS = "antigravity"
+MODEL = "carbon-high"
 MODE = "minimize"
 TARGET = 0.044
 CASES = 6

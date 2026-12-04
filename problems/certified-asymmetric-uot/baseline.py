@@ -2,7 +2,8 @@ import numpy as np
 from scipy.special import logsumexp
 
 FORMALIZER = "@2018cx"
-AGENT = "OpenAI Dot (AI-assisted)"
+HARNESS = "dot"
+MODEL = "undisclosed"
 OMEGA = 1.7
 
 

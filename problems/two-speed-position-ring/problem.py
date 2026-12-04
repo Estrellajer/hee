@@ -1,7 +1,8 @@
 from hee.primitives.programs import Input
 
 FORMALIZER = "@Cbphcr"
-AGENT = "Claude Code (Opus 5.5) + OpenAI Codex (gpt-6.2-astra)"
+HARNESS = "claude-code, codex"
+MODEL = "claude-opus-5-5, gpt-6.2-astra"
 CLAIM = "exists"
 
 

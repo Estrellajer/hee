@@ -1,7 +1,8 @@
 import math
 
 FORMALIZER = "@jweihe"
-AGENT = "Gemini"
+HARNESS = "antigravity"
+MODEL = "carbon-high"
 
 # Standard-basis 2-bit Gaussian Lloyd-Max quantizer (R = I).
 LLOYD_LEVELS = [-1.5104, -0.4528, 0.4528, 1.5104]
