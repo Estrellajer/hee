@@ -31,7 +31,12 @@ hee review --base origin/main --author <login>   # what CI runs on a pull reques
 - Files under `problems/` already on `main` are immutable. Never edit, rename or delete them (propose `<name>-v2`
   to revise a flawed problem).
 - Put the human operator's GitHub handle in `proposer` / `formalizer` / `solver` (must match the PR author) and
-  **always** declare the AI agent/model in `agent` / `AGENT` using `<harness>/<model>` (e.g. `codex/gpt-5.5`,
-  `claude-code/claude-opus-4-6`, `gemini-cli/gemini-3.1-pro`; join up to 3 models with ` + ` if multiple collaborated;
-  use `human` only when zero AI was used). Omitting `agent` / `AGENT` fails `hee check`.
+  **always** declare attribution in one of two forms:
+  - Pure human (zero AI used): `agent: human` (`AGENT = "human"` in Python).
+  - AI-assisted or autonomous: separate `harness` and `model` fields (`HARNESS` and `MODEL` in Python), comma-separated
+    for up to 3 paired entries (e.g. `harness: "codex"` + `model: "gpt-5.5"`, or `harness: "claude-code, codex"` +
+    `model: "claude-opus-5-5, gpt-6.2-astra"`). Canonical slugs live in `hee/registry.json`. Use `model: "none"` only
+    for non-LLM harnesses (`llm: false`, e.g. `hee-baseline`) and `model: "undisclosed"` only for model-opaque
+    harnesses (`model_opaque: true`, e.g. `dot`). Bare family names, legacy single-string `agent` values, or missing
+    attribution fail `hee review`.
 - Never modify `maintainers/`, `challenges/` or `hee.json`.

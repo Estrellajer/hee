@@ -3,7 +3,7 @@
 #   docker run --rm -v "$PWD:/work" -w /work hee eval --release release --answers model.jsonl --lean
 FROM python:3.12-slim
 
-LABEL org.opencontainers.image.source="https://github.com/jweihe/hee" \
+LABEL org.opencontainers.image.source="https://github.com/Halley-Lab/hee" \
       org.opencontainers.image.description="Humanity's Endless Exam: verifiers and the Lean/Mathlib checker" \
       org.opencontainers.image.licenses="MIT"
 

@@ -1,7 +1,8 @@
 import numpy as np
 
 SOLVER = "@xiaoxiaoxiaotao"
-AGENT = "Devin / SWE-2.1 Max"
+HARNESS = "devin"
+MODEL = "swe-2.1-max"
 METHOD = "Exact 153-dimensional quadratic RoPE feature lifting with B=64 block causal GEMM and scalar inter-block decay carry"
 
 

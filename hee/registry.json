@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "harnesses": {
+    "codex": {
+      "label": "OpenAI Codex",
+      "aliases": ["openai codex", "openai-codex", "codex-cli"]
+    },
+    "claude-code": {
+      "label": "Claude Code",
+      "aliases": ["claude code", "claudecode"]
+    },
+    "gemini-cli": {
+      "label": "Gemini CLI",
+      "aliases": ["gemini cli"]
+    },
+    "chatgpt": {
+      "label": "ChatGPT",
+      "aliases": []
+    },
+    "dot": {
+      "label": "OpenAI Dot",
+      "model_opaque": true,
+      "documented_model": "gpt-6-astra",
+      "aliases": ["openai dot", "openai-dot", "chatgpt-dot", "dots"]
+    },
+    "antigravity": {
+      "label": "Antigravity",
+      "aliases": []
+    },
+    "cursor": {
+      "label": "Cursor",
+      "aliases": []
+    },
+    "devin": {
+      "label": "Devin",
+      "aliases": []
+    },
+    "hee-challenger": {
+      "label": "HEE challenger",
+      "aliases": []
+    },
+    "hee-baseline": {
+      "label": "HEE baseline",
+      "llm": false,
+      "aliases": ["hee baseline"]
+    }
+  },
+  "models": {
+    "carbon": {
+      "aliases": []
+    },
+    "carbon-high": {
+      "aliases": ["carbon high"]
+    },
+    "gemini-4-neon": {
+      "aliases": ["gemini 4 neon"]
+    },
+    "gemini-3.1-pro": {
+      "aliases": ["gemini 3.1 pro"]
+    },
+    "gpt-6.2-astra": {
+      "aliases": []
+    },
+    "gpt-6.2-sol": {
+      "aliases": []
+    },
+    "gpt-5.5": {
+      "aliases": []
+    },
+    "claude-opus-5-5": {
+      "aliases": ["opus 5.5", "claude opus 5.5"]
+    },
+    "claude-opus-4-6": {
+      "aliases": ["opus 4.6", "claude opus 4.6"]
+    },
+    "swe-2.1-max": {
+      "aliases": ["swe 2.1 max"]
+    }
+  },
+  "families": [
+    "ai",
+    "llm",
+    "model",
+    "agent",
+    "bot",
+    "assistant",
+    "chat",
+    "test",
+    "gpt",
+    "chatgpt",
+    "openai",
+    "codex",
+    "openaicodex",
+    "claude",
+    "claudecode",
+    "anthropic",
+    "gemini",
+    "geminicli",
+    "google",
+    "antigravity",
+    "cursor",
+    "windsurf",
+    "copilot",
+    "githubcopilot",
+    "devin",
+    "aider",
+    "cline",
+    "roo",
+    "qwen",
+    "deepseek",
+    "llama",
+    "mistral",
+    "grok",
+    "dot",
+    "openaidot",
+    "chatgptdot"
+  ]
+}

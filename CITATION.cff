@@ -4,7 +4,7 @@ title: "Humanity's Endless Exam: An Open Benchmark and Continuous Call for Hard 
 type: software
 authors:
   - name: "HEE Contributors"
-repository-code: "https://github.com/jweihe/hee"
-url: "https://jweihe.github.io/hee/"
+repository-code: "https://github.com/Halley-Lab/hee"
+url: "https://halley-lab.github.io/hee/"
 license: MIT
 date-released: "2026-12-02"

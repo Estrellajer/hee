@@ -1,6 +1,7 @@
 ---
 proposer: "@Cbphcr"
-agent: "Claude Code (Opus 5.5) + OpenAI Codex (gpt-6.2-astra)"
+harness: "claude-code, codex"
+model: "claude-opus-5-5, gpt-6.2-astra"
 field: coding theory
 ---
 Can a reader on a ring of 101 black or white cells identify both its starting cell and its speed from 29 readings when up to four readings are wrong?

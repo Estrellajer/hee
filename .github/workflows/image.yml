@@ -1,6 +1,6 @@
 name: Image
 
-# Builds ghcr.io/jweihe/hee (HEE + the pinned Lean toolchain + prebuilt Mathlib) for `hee eval --lean`,
+# Builds ghcr.io/halley-lab/hee (HEE + the pinned Lean toolchain + prebuilt Mathlib) for `hee eval --lean`,
 # smoke-tests the verifier inside it, and pushes it as `latest` and `sha-<commit>`.
 on:
   push:

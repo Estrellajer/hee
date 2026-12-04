@@ -1,6 +1,6 @@
 """Render `docs/*.md` into static HTML documentation under `_site/docs/` (zero external dependencies).
 
-Keeps `docs/*.md` in the repository and `https://jweihe.github.io/hee/docs/` 100% identical from one source.
+Keeps `docs/*.md` in the repository and `https://halley-lab.github.io/hee/docs/` 100% identical from one source.
 """
 
 from __future__ import annotations
@@ -30,9 +30,9 @@ DOC_TEMPLATE = """<!DOCTYPE html>
 <meta property="og:title" content="__TITLE__ · Humanity's Endless Exam" />
 <meta property="og:description" content="Documentation for Humanity's Endless Exam (HEE): __TITLE__." />
 <meta property="og:type" content="website" />
-<meta property="og:image" content="https://jweihe.github.io/hee/assets/og.png" />
+<meta property="og:image" content="https://halley-lab.github.io/hee/assets/og.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="https://jweihe.github.io/hee/assets/og.png" />
+<meta name="twitter:image" content="https://halley-lab.github.io/hee/assets/og.png" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b1b1a'/%3E%3Cpath d='M6 16c0-2.7 2-4.7 4.4-4.7 3.5 0 5 9.4 8.5 9.4 2.4 0 4.4-2 4.4-4.7s-2-4.7-4.4-4.7c-3.5 0-5 9.4-8.5 9.4C8 20.7 6 18.7 6 16z' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E" />
 <style>
   :root {

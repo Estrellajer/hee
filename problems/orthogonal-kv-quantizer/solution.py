@@ -1,6 +1,7 @@
 import numpy as np
 SOLVER="@2018cx"
-AGENT="OpenAI Dot (AI-assisted)"
+HARNESS = "dot"
+MODEL = "undisclosed"
 METHOD="Signed row-scale breakpoint search, continuation-weighted orthogonal Procrustes, and basin hopping with joint Givens-code-scale refinement."
 def exact_assign(z, level):
     mid=(level[:-1]+level[1:])/2

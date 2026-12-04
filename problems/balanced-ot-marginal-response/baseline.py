@@ -2,7 +2,8 @@ import numpy as np
 from scipy.sparse.linalg import LinearOperator, cg
 
 FORMALIZER = "@2018cx"
-AGENT = "OpenAI Dot (AI-assisted)"
+HARNESS = "dot"
+MODEL = "undisclosed"
 
 def balance(a, b, kx, ky):
     # Matrix products only on the two 32x32 kernel factors; no dense 1024x1024 kernel.

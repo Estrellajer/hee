@@ -13,8 +13,11 @@ DEFAULTS: Dict[str, Any] = {
     "points_per_period": 0.5,
     "period_hours": 12,
     "point_steps": [5, 10, 20, 30, 50],
-    # Fast-solve floor: solving an original problem in < 24h awards at least `solver_base_points` (1 pt), with the
-    # cumulative top-up (`max(0, solver_base_points - survival_points)`) capped at `solver_base_cap` (5 pts) per solver/model.
+    # Base floor: every formalized original problem starts with a 1-pt floor (`max(base_points, survival_points)`),
+    # credited to both proposers/formalizers and solvers; each person's (and each AI model's) cumulative base top-up
+    # (`max(0, base_points - survival_points)`) is capped at `base_points_cap` (5 pts) per role.
+    "base_points": 1,
+    "base_points_cap": 5,
     "solver_base_points": 1,
     "solver_base_cap": 5,
     # An original problem open this many days (tier 1) becomes a benchmark candidate (one maintainer review).

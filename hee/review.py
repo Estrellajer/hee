@@ -43,6 +43,7 @@ from hee.formats import (
     read_closer,
     validate_record,
 )
+from hee.registry import check_attribution
 from hee.sandbox import ID_RE, search_solution
 
 NOUN = {"proved": "proof", "disproved": "disproof", "solved": "solution"}
@@ -225,6 +226,12 @@ def _review_new_folder(pdir, pid, added_set, records, snap, author, privileged, 
 
     rep = validate_record(pdir)
     rec = load_record(pdir)
+    if not rec.historical and rec.tag != "classic":
+        _, p_warns = check_attribution(rec.proposer_raw_fields, f"{pid}/{README_FILE}", strict=True)
+        notes.extend(p_warns)
+        if not rec.is_draft and rec.formal_path is not None:
+            _, f_warns = check_attribution(rec.formalizer_raw_fields, f"{pid}/{rec.formal_path.name}", strict=True)
+            notes.extend(f_warns)
     if (rec.historical or rec.meta.get("imported")) and not privileged:
         raise ValueError("only maintainers add archive (historical) or bulk-imported problems.")
     closers_added = added_set & set(CLOSER_FILES)
@@ -268,6 +275,9 @@ def _review_new_folder(pdir, pid, added_set, records, snap, author, privileged, 
 def _review_formalization(pdir, pid, added_set, records, snap, author, privileged, cfg, steps, run_lean, notes, needs) -> None:
     rep = validate_record(pdir)
     rec = load_record(pdir)
+    if not rec.historical and rec.formal_path is not None:
+        _, f_warns = check_attribution(rec.formalizer_raw_fields, f"{pid}/{rec.formal_path.name}", strict=True)
+        notes.extend(f_warns)
     if TASK_FILE in added_set or BASELINE_FILE in added_set:
         if added_set != {TASK_FILE, BASELINE_FILE}:
             raise ValueError(f"optimization formalizations must add `{TASK_FILE}` and `{BASELINE_FILE}` together.")
@@ -330,6 +340,9 @@ def _review_closer(repo_root, pdir, pid, prior, added_set, snap, author, privile
     cname = next(iter(added_set))
     rec = load_record(pdir)
     info = read_closer(rec, pdir / cname, run_lean=run_lean)
+    if not rec.historical:
+        _, c_warns = check_attribution(info["raw_attribution"], f"{pid}/{cname}", strict=True)
+        notes.extend(c_warns)
     if author and not privileged and not _same(info["solver"], author):
         raise ValueError(f"solver {info['solver']} does not match the pull-request author @{author.lstrip('@')}.")
     if rec.tag == "original" and (_same(info["solver"], rec.proposer) or (rec.formalizer and _same(info["solver"], rec.formalizer))):
