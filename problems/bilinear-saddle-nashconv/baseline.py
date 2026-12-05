@@ -1,7 +1,8 @@
 import numpy as np
 
 FORMALIZER = "@Estrellajer"
-AGENT = "antigravity/gemini-4-neon"
+HARNESS = "antigravity"
+MODEL = "gemini-4-neon"
 
 
 def _proj_simplex(v: np.ndarray) -> np.ndarray:

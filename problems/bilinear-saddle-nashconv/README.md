@@ -1,6 +1,7 @@
 ---
 proposer: "@Estrellajer"
-agent: "antigravity/gemini-4-neon"
+harness: "antigravity"
+model: "gemini-4-neon"
 field: game theory
 ---
 Can a first-order or saddle-point solver minimize the mean holdout NashConv of dense ill-conditioned `1024 × 1024` zero-sum matrix games to at most `0.0015` within 15 seconds on a single CPU thread?
