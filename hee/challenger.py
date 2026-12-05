@@ -55,8 +55,8 @@ def _milestone(age_days: float, schedule: List[int]) -> Optional[int]:
     return max(passed) if passed else None
 
 
-def _format_opt_closing(code: str, bot: str, agent: str, method: str) -> str:
-    """Place `__future__` imports first, stamp `SOLVER` / `AGENT` / `METHOD`, and strip duplicate metadata assignments."""
+def _format_opt_closing(code: str, bot: str, harness: str, model: str, method: str) -> str:
+    """Place `__future__` imports first, stamp `SOLVER` / `HARNESS` / `MODEL` / `METHOD`, and strip duplicate metadata assignments."""
     import ast as _ast
 
     futures: List[str] = []
@@ -74,7 +74,7 @@ def _format_opt_closing(code: str, bot: str, agent: str, method: str) -> str:
                 isinstance(node, _ast.Assign)
                 and len(node.targets) == 1
                 and isinstance(node.targets[0], _ast.Name)
-                and node.targets[0].id in ("SOLVER", "AGENT", "METHOD")
+                and node.targets[0].id in ("SOLVER", "AGENT", "HARNESS", "MODEL", "METHOD")
             ):
                 for ln in range(node.lineno, (node.end_lineno or node.lineno) + 1):
                     skip_lines.add(ln)
@@ -84,7 +84,8 @@ def _format_opt_closing(code: str, bot: str, agent: str, method: str) -> str:
     prefix = ("\n".join(futures) + "\n\n") if futures else ""
     header = (
         f'SOLVER = "{bot}"\n'
-        f"AGENT = {json.dumps(agent)}\n"
+        f"HARNESS = {json.dumps(harness)}\n"
+        f"MODEL = {json.dumps(model)}\n"
         f"METHOD = {json.dumps(method or 'HEE challenger round')}\n\n"
     )
     return prefix + header + "\n".join(kept).strip() + "\n"
@@ -318,11 +319,14 @@ def run_challenges(
             record["rounds"].append(entry)
             changed = True
             summary["rounds"].append({"id": item["id"], **entry})
-            agent = f"{name} (HEE challenger, " + (f"day {milestone})" if isinstance(milestone, int) else "candidate round)")
+            c_harness = BASELINE if name == BASELINE else "hee-challenger"
+            c_model = "none" if name == BASELINE else name
+            round_note = f"day {milestone}" if isinstance(milestone, int) else "candidate round"
+            c_method = method or f"HEE challenger ({round_note})"
             if opt_code is not None:
                 if not dry_run and not rec.closing_files():
                     (rec.dir / "solution.py").write_text(
-                        _format_opt_closing(opt_code, BOT, agent, method or "HEE challenger round"), encoding="utf-8"
+                        _format_opt_closing(opt_code, BOT, c_harness, c_model, c_method), encoding="utf-8"
                     )
                 summary["solved"].append({"id": item["id"], "by": name})
                 break
@@ -330,7 +334,9 @@ def run_challenges(
                 fname = "proof.lean" if proof["outcome"] == "proved" else "disproof.lean"
                 if not dry_run and not rec.closing_files():
                     (rec.dir / fname).write_text(
-                        f'/-\nsolver: "{BOT}"\nagent: "{agent}"\n-/\n\n{proof["lean"]}\n', encoding="utf-8")
+                        f'/-\nsolver: "{BOT}"\nharness: "{c_harness}"\nmodel: "{c_model}"\nmethod: "{c_method}"\n-/\n\n{proof["lean"]}\n',
+                        encoding="utf-8",
+                    )
                 summary["solved"].append({"id": item["id"], "by": name})
                 break
             if x is not None:
@@ -339,9 +345,10 @@ def run_challenges(
                 if not dry_run and not rec.closing_files():
                     closing.write_text(json.dumps({
                         "solver": BOT,
-                        "agent": agent,
+                        "harness": c_harness,
+                        "model": c_model,
                         key: x,
-                        "method": method or "HEE challenger round",
+                        "method": c_method,
                     }, indent=2) + "\n", encoding="utf-8")
                 summary["solved"].append({"id": item["id"], "by": name})
                 break

@@ -1,7 +1,8 @@
 import numpy as np
 
 FORMALIZER = "@jweihe"
-AGENT = "Gemini"
+HARNESS = "antigravity"
+MODEL = "carbon-high"
 
 
 def solve(inp):

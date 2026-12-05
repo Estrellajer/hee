@@ -1,6 +1,7 @@
 /-
 formalizer: "@jweihe"
-agent: "OpenAI Codex"
+harness: "codex"
+model: "gpt-6.2-astra"
 -/
 import Mathlib
 

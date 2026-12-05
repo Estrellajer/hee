@@ -23,8 +23,8 @@ same claim, so the problem can be closed by `proof.lean`. A maintainer checks th
    hee formalize <ID> -d programs -p @your-github-handle      # program / construction -> problem.py
    hee formalize <ID> -f optimize -p @your-github-handle      # speedup / SOTA -> task.py + baseline.py
    ```
-3. Express the exact statement from `README.md` (always setting `agent` / `AGENT` to `<harness>/<model>`, e.g.
-   `codex/gpt-5.5` or `claude-code/claude-opus-4-6`, or `human` if zero AI was used):
+3. Express the exact statement from `README.md` (always setting separate `harness` + `model` / `HARNESS` + `MODEL`
+   canonical slugs from `hee/registry.json`, e.g. `codex` + `gpt-5.5`, or `agent: human` / `AGENT = "human"` if zero AI was used):
    - `problem.lean`: `formalizer: "@your-github-handle"` in the header comment, `import Mathlib`, and
      `def HEE.<name> : Prop := ...`. Make sure the definition is non-vacuous and faithful to `README.md`.
    - `problem.py`: `FORMALIZER = "@your-github-handle"`, `domain(x)`, `check(x)`.

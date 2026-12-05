@@ -1,7 +1,8 @@
 import numpy as np
 
 FORMALIZER = "@jweihe"
-AGENT = "Gemini"
+HARNESS = "antigravity"
+MODEL = "carbon-high"
 MODE = "speedup"
 TARGET = 8.0
 CASES = 4

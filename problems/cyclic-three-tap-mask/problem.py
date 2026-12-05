@@ -1,7 +1,8 @@
 from hee.primitives.sequences import IntSet
 
 FORMALIZER = "@jweihe"
-AGENT = "OpenAI Codex"
+HARNESS = "codex"
+MODEL = "gpt-6.2-astra"
 CLAIM = "exists"
 
 

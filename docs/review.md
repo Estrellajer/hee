@@ -35,6 +35,14 @@ A new problem, draft or formalization must pass all checks:
 These checks filter out malformed and easy problems. They do not judge whether a problem is interesting or new;
 time and the benchmark review do.
 
+Manual PRs need two distinct HEE maintainers to approve the current head commit. The author does not count.
+A maintainer can merge after Referee, HEE admission, and any applicable Lean verification pass.
+Drafts, ordinary Lean proposals and verified CPU solutions retain automatic admission. A classic, GPU
+submission or Lean restatement uses the manual route. Issue challenges and benchmark decisions go through a PR.
+Triage refreshes the admission status when CI completes or a review changes. A maintainer can also rerun
+Triage with a PR number and disable the optional AI review. An incomplete file listing blocks admission;
+split a PR that exceeds GitHub's file-list limit.
+
 ## 2. Machine-checked closing
 
 Prose proofs are not accepted. A closing file merges once it is verified against the formal statement on `main`:

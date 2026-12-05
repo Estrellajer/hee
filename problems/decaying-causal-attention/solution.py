@@ -1,6 +1,7 @@
 import numpy as np
 SOLVER = "@2018cx"
-AGENT = "OpenAI Dot (AI-assisted)"
+HARNESS = "dot"
+MODEL = "undisclosed"
 METHOD = "Decay-local causal block GEMMs; bound omitted mass relative to self score via Cauchy-Schwarz."
 def solve(inp):
     q,k,v,a,b = (inp[s] for s in ("Q","K","V","alpha","beta"))

@@ -6,28 +6,33 @@ name: Triage
 # 3. Supports optional on-demand AI review via workflow_dispatch.
 on:
   workflow_run:
-    workflows: ["Referee", "Lean"]
+    workflows: ["Referee", "Lean", "Review updated"]
     types: [completed]
   workflow_dispatch:
     inputs:
       pr:
-        description: "Pull request number to run AI review on"
+        description: "Pull request to recheck"
         required: true
         type: number
+      ai_review:
+        description: "Also request an AI review"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
   pull-requests: write
   issues: write
   actions: write
+  statuses: write
 
 concurrency:
-  group: triage-${{ github.event.workflow_run.head_sha || github.event.inputs.pr }}
+  group: triage-${{ github.event.workflow_run.pull_requests[0].number || inputs.pr || github.event.workflow_run.head_sha }}
   cancel-in-progress: false
 
 jobs:
   triage:
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request'
+    if: github.event_name == 'workflow_dispatch' || contains(fromJSON('["pull_request","pull_request_review"]'), github.event.workflow_run.event)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -43,13 +48,21 @@ jobs:
       - name: Label and auto-merge if all required checks passed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.workflow_run.pull_requests[0].number || inputs.pr }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          # First login is the default reviewer. Remaining logins share the second slot.
+          HEE_PR_REVIEWERS: ${{ vars.HEE_PR_REVIEWERS }}
+        shell: bash
         run: |
-          python -m hee.triage automerge --sha "$HEAD_SHA" | tee triage.json
-          if grep -q '"merged": true' triage.json; then gh workflow run pages.yml --ref main; fi
+          set -euo pipefail
+          if [[ -n "$PR" ]]; then target=(--pr "$PR"); else target=(--sha "$HEAD_SHA"); fi
+          python -m hee.triage automerge --publish-gate "${target[@]}" | tee triage.json
+          merged=$(jq -ers 'if length == 1 and (.[0].merged | type) == "boolean"
+            then (.[0].merged | tostring) else error("invalid triage result") end' triage.json)
+          if [[ "$merged" == true ]]; then gh workflow run pages.yml --ref main; fi
 
   ai_review:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.ai_review
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

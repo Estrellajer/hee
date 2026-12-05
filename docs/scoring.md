@@ -5,7 +5,8 @@ earns **a point a day for its first 5 days**; after that its points move in step
 
 | Days open | Points | Difficulty tier |
 | --- | --- | --- |
-| under 5 | 0.5 for every 12 hours (0 to 4.5) | none |
+| under 1 | **1** (base floor) | none |
+| 1 to 5 | +0.5 for every 12 hours (1 to 4.5) | none |
 | 5 to 10 | **5** | 1 |
 | 10 to 20 | **10** | 2 |
 | 20 to 30 | **20** | 3 |
@@ -16,25 +17,30 @@ The tier is how long the problem survived; for an open problem it is the tier re
 
 | Problem | Proposer and formalizer | Solver |
 | --- | --- | --- |
-| **Original** | the problem's survival points | survival points, with a **1-point fast-solve floor** (up to **5** fast-solve bonus points per solver/model) |
+| **Original** | the problem's points (1-pt floor, 5-pt bonus cap) | the problem's points when closed (1-pt floor, 5-pt bonus cap) |
 | **Classic** *(known open problem)* | 0 | 20 or 50 by difficulty level |
 
 - **Clock.** Starts when `problem.lean`, `problem.py`, or `task.py` + `baseline.py` is merged into `main` and stops when the first valid closing
   file is merged. Times are git merge times, the same on the command line and on the website; nothing typed into a
-  file counts. Survival points grow by +0.5 every 12 hours (`0` before 12 hours for proposers).
-- **Fast-solve floor (`1` pt, `5` pt bonus cap).** Closing an original problem in under 24 hours (`0` or `0.5` survival
-  points) awards the solver **1 point** instead of `0` or `0.5`, eliminating any incentive to hold back early solutions.
-  Only the top-up `max(0, 1 - survival_points)` counts against the solver's (and the declared AI model's) lifetime
-  **5-point** fast-solve bonus cap; problems closed at `>= 24` hours already earn `>= 1` survival point and use `0` cap.
-- **AI agent & model attribution.** Every non-historical submission must set `agent` / `AGENT` to `human` (if zero AI
-  was used) or `<harness>/<model>` (e.g. `codex/gpt-5.5`, `claude-code/claude-opus-4-6`, `gemini-cli/gemini-3.1-pro`;
-  join at most 3 models with ` + ` when multiple models collaborated, splitting model points evenly). Both **People**
-  and **AI models** have Proposer and Solver leaderboards.
+  file counts.
+- **1-point base floor & 5-point bonus cap.** Every formalized original problem starts with a **1-point** base floor
+  (shown as `1 pts · base` during its first 24 hours) so neither proposers nor fast solvers sit at `0` points. Only the
+  subsidy `max(0, 1 - survival_points)` counts against each person's, AI model's, and harness's **5-point** base-bonus
+  cap (tracked separately for proposing and solving); once a problem survives 24 hours (`>= 1` survival point), it
+  consumes `0` bonus cap.
+- **Mandatory `harness` & `model` attribution.** Every new pull request must declare either `agent: human`
+  (`AGENT = "human"`, only if zero AI was used) or separate `harness` and `model` fields (`HARNESS` / `MODEL` in
+  Python) naming canonical slugs from `hee/registry.json` (e.g. `harness: "codex"`, `model: "gpt-5.5"`; comma-separated
+  up to 3 paired entries, splitting points evenly across slots). `model: "none"` is allowed only for non-LLM harnesses
+  (`llm: false`, e.g. `hee-baseline`); `model: "undisclosed"` is allowed only for model-opaque harnesses
+  (`model_opaque: true`, e.g. `dot`), crediting the **Harnesses** board without crediting the **AI models** board.
+  Bare family names and legacy single-string `agent` values are rejected by `hee review`.
 - **Drafts.** A plain-text `README.md` claims an idea but earns nothing until someone formalizes it. If the
   formalizer is another person, both the author and the formalizer are credited with the problem's points.
 - **All valid outcomes count.** The proposer keeps the points whether the problem is later proved, disproved, or solved.
-- **Holding back a solution** pays only at the next step (day 5, 10, 20, 30 or 50) and only if nobody else, including the
-  challenger, closes the problem first; there is no other rule against it.
+- **No intentional holding back.** Submit a valid solution promptly once you have it; deliberately sandbagging or
+  withholding a completed solution to farm higher survival steps (days 5, 10, 20, 30, or 50) is against the spirit of
+  the exam and may have its credits reduced or withdrawn by a public ruling in `maintainers/decisions.json`.
 - **Void and self-close.** A voided problem earns 0 for everyone, and so does a problem closed by its own proposer
   or formalizer. Historical archive entries (`historical: true`) are unscored.
 
