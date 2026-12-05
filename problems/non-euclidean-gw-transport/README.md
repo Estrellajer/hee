@@ -1,6 +1,6 @@
 ---
 proposer: "@Estrellajer"
-agent: "AutoSOTA-2414"
+agent: "antigravity/gemini-4-neon"
 field: machine learning
 ---
 Can a non-Euclidean Gromov-Wasserstein transport solver escape rank-1 eccentricity local minima and achieve mean holdout GW loss at most 0.005 within 15 seconds?

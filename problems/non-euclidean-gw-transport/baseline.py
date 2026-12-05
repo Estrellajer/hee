@@ -1,7 +1,7 @@
 import numpy as np
 
 FORMALIZER = "@Estrellajer"
-AGENT = "AutoSOTA-2414"
+AGENT = "antigravity/gemini-4-neon"
 
 # AutoSOTA #2414 EntropicGW with progressive Sinkhorn budget:
 # numItermax = 25, sink_progressive_start = 15, SINK_ARGS = {"numItermax": 40, "symmetrize": True}.
