@@ -1,6 +1,7 @@
 ---
 proposer: "@jweihe"
-agent: "OpenAI Codex"
+harness: "codex"
+model: "gpt-6.2-astra"
 field: algebra and algorithms
 ---
 Which symmetric quadratic tariffs give the same total bill for every way of merging the same sequence of signed integer balances?

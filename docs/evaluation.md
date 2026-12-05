@@ -103,12 +103,12 @@ command for pull requests: it also requires the `solver` header of a closing fil
 
 ## Docker
 
-The image `ghcr.io/jweihe/hee` contains HEE, the pinned Lean toolchain and a prebuilt Mathlib, so Lean answers
+The image `ghcr.io/halley-lab/hee` contains HEE, the pinned Lean toolchain and a prebuilt Mathlib, so Lean answers
 can be compiled without installing anything. `latest` follows `main`; each build is also tagged `sha-<commit>`. If
 the image's Lean or Mathlib differs from the release's, `summary.json` marks the score as not official.
 
 ```bash
-docker run --rm -v "$PWD:/work" -w /work ghcr.io/jweihe/hee:latest \
+docker run --rm -v "$PWD:/work" -w /work ghcr.io/halley-lab/hee:latest \
   eval --release release --answers model.jsonl --lean --jobs 4
 ```
 
@@ -126,8 +126,8 @@ Scores are comparable only under the same conditions. Report them with:
 4. **Feedback**: whether the model could run Lean, Python or `hee verify` while answering, and how many times.
    Single-shot answers and agentic answers with compiler feedback are different settings; label them.
 5. **No retrieval of answers**: the model must not see `dataset/answers.jsonl`, the closing files in the HEE
-   repository or its website. An agent with internet access must have `github.com/jweihe/hee` and
-   `jweihe.github.io/hee` blocked.
+   repository or its website. An agent with internet access must have `github.com/Halley-Lab/hee` and
+   `halley-lab.github.io/hee` blocked.
 6. **The prompt**: the standard prompt from `prompts.jsonl`, or the exact prompt used.
 
 ## Limitations

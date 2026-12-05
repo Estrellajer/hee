@@ -20,9 +20,9 @@ at most 5 new problems in any 7 days, so send your best ones.
    hee new my-conjecture -f optimize -p @your-github-handle # speedup / SOTA optimization: README.md + task.py + baseline.py
    hee new my-conjecture -f draft -p @your-github-handle    # unformalized draft: README.md only
    ```
-3. Fill in `problems/<name>/README.md` (`proposer`, mandatory `agent` in `<harness>/<model>` format such as
-   `codex/gpt-5.5` or `claude-code/claude-opus-4-6`, or `human` if zero AI was used, plus `field` and a precise
-   statement) and the formal file (with matching `agent` / `AGENT`):
+3. Fill in `problems/<name>/README.md` (`proposer`, mandatory `harness` + `model` slugs from `hee/registry.json` such as
+   `harness: "codex"` and `model: "gpt-5.5"`, or `agent: human` if zero AI was used, plus `field` and a precise
+   statement) and the formal file (with matching `harness`/`model` or `HARNESS`/`MODEL`):
    - **Mathematics (`problem.lean`)**: Mathlib imports only, `def HEE.<name> : Prop := ...`, no `sorry` or theorems.
      Use Lean whenever a statement might be proved true or disproved false.
    - **Programs & finite constructions (`problem.py`)**: define `domain(x)` and `check(x)`. A `problem.py` is

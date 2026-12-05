@@ -1,6 +1,7 @@
 /-
 formalizer: "@jweihe"
-agent: "Gemini"
+harness: "antigravity"
+model: "carbon-high"
 -/
 import Mathlib
 

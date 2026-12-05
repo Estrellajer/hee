@@ -1,7 +1,8 @@
 from hee.primitives.sequences import IntSet
 
 FORMALIZER = "@jweihe"
-AGENT = "Gemini"
+HARNESS = "antigravity"
+MODEL = "carbon-high"
 CLAIM = "exists"
 
 

@@ -23,11 +23,11 @@ problems/collatz-conjecture/
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 from pathlib import Path
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from hee import lean
 from hee.optimize import (
@@ -41,6 +41,7 @@ from hee.optimize import (
     read_optimize_closer,
     validate_optimize_problem,
 )
+from hee.registry import Attribution, check_attribution, read_attribution
 from hee.sandbox import (
     HANDLE_RE,
     ID_RE,
@@ -114,6 +115,26 @@ class Record:
     opt: Optional[OptimizeSpec] = None
     baseline_text: str = ""
     lean_text: str = ""  # problem.lean: the statement itself, or a Lean restatement of a Python problem
+    proposer_attr: Optional[Attribution] = None
+    formalizer_attr: Optional[Attribution] = None
+    proposer_raw_fields: Dict[str, str] = field(default_factory=dict)
+    formalizer_raw_fields: Dict[str, str] = field(default_factory=dict)
+
+    @property
+    def proposer_harnesses(self) -> Tuple[str, ...]:
+        return self.proposer_attr.harnesses if self.proposer_attr else ()
+
+    @property
+    def proposer_models(self) -> Tuple[str, ...]:
+        return self.proposer_attr.models if self.proposer_attr else ()
+
+    @property
+    def formalizer_harnesses(self) -> Tuple[str, ...]:
+        return self.formalizer_attr.harnesses if self.formalizer_attr else ()
+
+    @property
+    def formalizer_models(self) -> Tuple[str, ...]:
+        return self.formalizer_attr.models if self.formalizer_attr else ()
 
     @property
     def has_lean(self) -> bool:
@@ -174,6 +195,24 @@ def _bool(val: str) -> bool:
     return str(val).strip().lower() in ("true", "yes", "1")
 
 
+def _attr_fields(src: Dict[str, Any]) -> Dict[str, str]:
+    out: Dict[str, str] = {}
+    for k in ("harness", "model", "agent"):
+        v = src.get(k, "")
+        if isinstance(v, str) and v.strip():
+            out[k] = v.strip()
+    return out
+
+
+def _resolve_attr(fields: Dict[str, str], historical: bool) -> Attribution:
+    if historical:
+        try:
+            return read_attribution(fields)
+        except ValueError:
+            return Attribution(human=False, legacy=fields.get("agent", ""))
+    return read_attribution(fields)
+
+
 def load_record(problem_dir: Path, include_formal: bool = True) -> Record:
     """Load `problems/<name>/` (accepts either the folder or a file inside it).
 
@@ -207,7 +246,11 @@ def load_record(problem_dir: Path, include_formal: bool = True) -> Record:
     )
     meta["runtime"] = runtime
     proposer = check_handle(raw.get("proposer", ""), "proposer", f"{pid}/{README_FILE}", historical)
-    proposer_agent = raw.get("agent", "").strip() or ("human" if meta["tag"] == "classic" and not historical else "")
+    p_raw = _attr_fields(raw)
+    if not p_raw and meta["tag"] == "classic" and not historical:
+        p_raw = {"agent": "human"}
+    p_attr = _resolve_attr(p_raw, historical)
+    proposer_agent = p_attr.legacy or p_attr.display()
     field_name = raw.get("field", "")
 
     if include_formal:
@@ -225,6 +268,7 @@ def load_record(problem_dir: Path, include_formal: bool = True) -> Record:
             id=pid, dir=pdir, readme_path=readme, formal_path=None, fmt="draft", area="draft",
             field_name=field_name, statement=statement, proposer=proposer, proposer_agent=proposer_agent,
             formalizer="", formalizer_agent="", meta=meta, readme_text=readme_text, formal_text="",
+            proposer_attr=p_attr, formalizer_attr=None, proposer_raw_fields=p_raw, formalizer_raw_fields={},
         )
 
     # `problem.py` is the primary statement when combined with `problem.lean` (its Lean restatement).
@@ -232,7 +276,11 @@ def load_record(problem_dir: Path, include_formal: bool = True) -> Record:
     ftext = fpath.read_text(encoding="utf-8")
     if fpath.name == TASK_FILE:
         spec = load_optimize_spec(pdir, pid, default_formalizer=proposer, runtime=runtime, historical=historical)
-        fagent = spec.agent or (proposer_agent if spec.formalizer.lower() == proposer.lower() else "")
+        f_raw = _attr_fields({"harness": spec.harness, "model": spec.model, "agent": spec.agent})
+        if not f_raw and spec.formalizer.lower() == proposer.lower():
+            f_raw = dict(p_raw)
+        f_attr = _resolve_attr(f_raw, historical) if f_raw else Attribution(human=False)
+        fagent = f_attr.legacy or f_attr.display()
         meta = dict(meta, claim=spec.mode, target=spec.target, runtime=spec.runtime)
         btext = spec.baseline_path.read_text(encoding="utf-8")
         return Record(
@@ -240,6 +288,7 @@ def load_record(problem_dir: Path, include_formal: bool = True) -> Record:
             field_name=field_name, statement=statement, proposer=proposer, proposer_agent=proposer_agent,
             formalizer=spec.formalizer, formalizer_agent=fagent, meta=meta, readme_text=readme_text,
             formal_text=ftext, opt=spec, baseline_text=btext,
+            proposer_attr=p_attr, formalizer_attr=f_attr, proposer_raw_fields=p_raw, formalizer_raw_fields=f_raw,
         )
 
     lean_path = pdir / "problem.lean"
@@ -248,37 +297,47 @@ def load_record(problem_dir: Path, include_formal: bool = True) -> Record:
         fmeta = lean.parse_header(ftext)
         formalizer = fmeta.get("formalizer") or fmeta.get("proposer") or proposer
         check_handle(formalizer, "formalizer", f"{pid}/problem.lean", historical)
-        fagent = fmeta.get("agent") or (proposer_agent if formalizer.lower() == proposer.lower() else "")
+        f_raw = _attr_fields(fmeta)
+        if not f_raw and formalizer.lower() == proposer.lower():
+            f_raw = dict(p_raw)
+        f_attr = _resolve_attr(f_raw, historical) if f_raw else Attribution(human=False)
+        fagent = f_attr.legacy or f_attr.display()
         return Record(
             id=pid, dir=pdir, readme_path=readme, formal_path=fpath, fmt="lean", area="lean",
             field_name=field_name, statement=statement, proposer=proposer, proposer_agent=proposer_agent,
             formalizer=formalizer, formalizer_agent=fagent, meta=meta, readme_text=readme_text, formal_text=ftext,
             lean_text=lean_text,
+            proposer_attr=p_attr, formalizer_attr=f_attr, proposer_raw_fields=p_raw, formalizer_raw_fields=f_raw,
         )
 
     prob = load_problem(
         fpath, problem_id=pid, statement_override=statement, default_formalizer=proposer, historical_override=historical
     )
     meta = dict(meta, claim=prob.claim)
-    fagent = prob.meta.get("agent") or (proposer_agent if prob.formalizer.lower() == proposer.lower() else "")
+    f_raw = _attr_fields(prob.meta)
+    if not f_raw and prob.formalizer.lower() == proposer.lower():
+        f_raw = dict(p_raw)
+    f_attr = _resolve_attr(f_raw, historical) if f_raw else Attribution(human=False)
+    fagent = f_attr.legacy or f_attr.display()
     return Record(
         id=pid, dir=pdir, readme_path=readme, formal_path=fpath, fmt="python", area=prob.domain_spec.name,
         field_name=field_name, statement=statement, proposer=proposer, proposer_agent=proposer_agent,
         formalizer=prob.formalizer, formalizer_agent=fagent, meta=meta, readme_text=readme_text,
         formal_text=ftext, py=prob, lean_text=lean_text,
+        proposer_attr=p_attr, formalizer_attr=f_attr, proposer_raw_fields=p_raw, formalizer_raw_fields=f_raw,
     )
 
 
 def validate_record(
-    problem_dir: Path, allow_fast_baseline: bool = False, allow_missing_science: bool = False
+    problem_dir: Path, allow_fast_baseline: bool = False, allow_missing_science: bool = False, run_bench: bool = True
 ) -> Dict[str, Any]:
     """Static + baseline checks for one problem folder (no Lean toolchain needed)."""
     rec = load_record(problem_dir)
     if not rec.historical:
         check_problem_id(rec.id)
-        check_agent(rec.proposer_agent, "agent", f"{rec.id}/{README_FILE}", rec.historical)
+        check_attribution(rec.proposer_raw_fields, f"{rec.id}/{README_FILE}", rec.historical)
         if not rec.is_draft and rec.formal_path is not None:
-            check_agent(rec.formalizer_agent, "agent", f"{rec.id}/{rec.formal_path.name}", rec.historical)
+            check_attribution(rec.formalizer_raw_fields, f"{rec.id}/{rec.formal_path.name}", rec.historical)
     if len(rec.statement) < 20 or "TODO" in rec.statement or "TODO" in rec.readme_text:
         raise ValueError(f"{rec.id}: write the full problem statement in {README_FILE} (and remove TODOs).")
     if rec.fmt == "optimize":
@@ -286,7 +345,7 @@ def validate_record(
         rep = validate_optimize_problem(
             rec.dir, problem_id=rec.id, default_formalizer=rec.proposer, runtime=rec.opt.runtime,
             historical=rec.historical, allow_fast_baseline=allow_fast_baseline,
-            allow_missing_science=allow_missing_science,
+            allow_missing_science=allow_missing_science, run_bench=run_bench,
         )
         rep.update(proposer=rec.proposer, tag=rec.tag)
         return rep
@@ -330,7 +389,19 @@ def read_closer(rec: Record, path: Path, run_lean: bool = False, run_bench: bool
     if path.suffix == ".json":
         assert rec.py is not None
         res = read_solution(rec.py, path, run_eval=run_bench)
-        info.update(solver=res["solver"], agent=res["agent"], method=res["method"], payload=res["solution"], eval=res["eval"])
+        info.update(
+            solver=res["solver"],
+            agent=res["agent"],
+            harness=res["harness"],
+            model=res["model"],
+            harnesses=res["harnesses"],
+            models=res["models"],
+            attribution=res["attribution"],
+            raw_attribution=res["raw_attribution"],
+            method=res["method"],
+            payload=res["solution"],
+            eval=res["eval"],
+        )
         return info
     src = path.read_text(encoding="utf-8")
     raw = lean.parse_header(src)
@@ -339,8 +410,20 @@ def read_closer(rec: Record, path: Path, run_lean: bool = False, run_bench: bool
         info["lean"] = lean.compile_check(rec.lean_text, src, rec.id, outcome)
     solver = raw.get("solver") or raw.get("prover", "")
     check_handle(solver, "solver", f"{rec.id}/{path.name}", rec.historical)
-    agent = check_agent(raw.get("agent", ""), "agent", f"{rec.id}/{path.name}", rec.historical)
-    info.update(solver=solver, agent=agent, method=raw.get("method", ""), body=src.strip())
+    raw_attr = _attr_fields(raw)
+    attr, _ = check_attribution(raw_attr, f"{rec.id}/{path.name}", rec.historical)
+    info.update(
+        solver=solver,
+        agent=attr.legacy or attr.display(),
+        harness=raw_attr.get("harness", ""),
+        model=raw_attr.get("model", ""),
+        harnesses=list(attr.harnesses),
+        models=list(attr.models),
+        attribution=attr,
+        raw_attribution=raw_attr,
+        method=raw.get("method", ""),
+        body=src.strip(),
+    )
     return info
 
 

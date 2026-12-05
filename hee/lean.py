@@ -172,15 +172,38 @@ def strip_comments_and_strings(src: str, strict: bool = False) -> str:
     return "".join(out)
 
 
+def _strip_lean_comment(val: str) -> str:
+    s = val.strip()
+    if not s:
+        return ""
+    if s[0] in ("'", '"'):
+        q = s[0]
+        i = 1
+        while i < len(s):
+            if s[i] == "\\" and q == '"':
+                i += 2
+                continue
+            if s[i] == q:
+                return s[1:i]
+            i += 1
+        return s.strip("\"'")
+    idx = s.find(" --")
+    if idx != -1:
+        s = s[:idx].rstrip()
+    return s.strip("\"'")
+
+
 def parse_header(src: str) -> Dict[str, str]:
-    """`key: value` lines inside the leading `/- ... -/` comment."""
+    """`key: value` lines (e.g. `formalizer`, `solver`, `harness`, `model`, `agent`) inside the leading `/- ... -/` comment."""
     m = re.match(r"\s*/-(.*?)-/", src, re.S)
     meta: Dict[str, str] = {}
     if m:
         for line in m.group(1).splitlines():
+            if line.lstrip().startswith("--"):
+                continue
             key, colon, val = line.partition(":")
             if colon and re.fullmatch(r"\s*[A-Za-z_]+\s*", key):
-                meta[key.strip().lower()] = val.strip().strip("\"'")
+                meta[key.strip().lower()] = _strip_lean_comment(val)
     return meta
 
 

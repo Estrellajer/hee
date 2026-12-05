@@ -1,6 +1,7 @@
 ---
 proposer: "@jweihe"
-agent: "OpenAI Codex"
+harness: "codex"
+model: "gpt-6.2-astra"
 field: discrete geometry
 ---
 In a strictly convex lattice pentagon, suppose that flipping either internal diagonal of a triangulation increases the sum of squared triangle areas. Must that triangulation minimize the sum among all triangulations?

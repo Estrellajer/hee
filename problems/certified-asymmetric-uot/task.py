@@ -2,7 +2,8 @@ import numpy as np
 from scipy.special import logsumexp
 
 FORMALIZER = "@2018cx"
-AGENT = "OpenAI Dot (AI-assisted)"
+HARNESS = "dot"
+MODEL = "undisclosed"
 MODE = "speedup"
 TARGET = 10.0
 CASES = 5

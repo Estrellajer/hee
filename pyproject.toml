@@ -15,12 +15,15 @@ dependencies = []
 science = ["numpy>=1.26", "scipy>=1.11"]
 
 [project.urls]
-Homepage = "https://jweihe.github.io/hee/"
-Repository = "https://github.com/jweihe/hee"
-Contributing = "https://github.com/jweihe/hee/blob/main/docs/contributing.md"
+Homepage = "https://halley-lab.github.io/hee/"
+Repository = "https://github.com/Halley-Lab/hee"
+Contributing = "https://github.com/Halley-Lab/hee/blob/main/docs/contributing.md"
 
 [project.scripts]
 hee = "hee.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["hee*"]
+
+[tool.setuptools.package-data]
+hee = ["registry.json"]
